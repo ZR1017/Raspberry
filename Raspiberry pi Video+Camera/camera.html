@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Raspberry Pi Camera Stream</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f8f8f8;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+        }
+        .container {
+            margin-top: 60px;
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.09);
+            padding: 32px 38px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h1 {
+            font-size: 2.1rem;
+            margin-bottom: 26px;
+            letter-spacing: 1.5px;
+        }
+        .video-frame {
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.09);
+            background: #eee;
+            width: 480px;
+            height: 360px;
+            object-fit: cover;
+            display: block;
+        }
+        .desc {
+            margin-bottom: 20px;
+            color: #666;
+            font-size: 1.05rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Camera Live Stream</h1>
+        <div class="desc">This page displays the real-time camera stream from the Raspberry Pi.</div>
+        <img class="video-frame" src="http://localhost:5000/video_feed" alt="Camera Stream">
+    </div>
+</body>
+</html>

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <title>智能视频流推送</title>
+    <meta name="viewport" content="width=800, initial-scale=1">
+    <style>
+        body {
+            background: linear-gradient(120deg, #b8c6db 0%, #f5f7fa 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: 'Segoe UI', 'PingFang SC', Arial, sans-serif;
+        }
+        .card {
+            margin-top: 54px;
+            background: rgba(255,255,255,0.97);
+            border-radius: 2rem;
+            box-shadow: 0 6px 24px rgba(60,100,200,0.13), 0 1.5px 4px rgba(0,0,0,0.06);
+            padding: 34px 30px 28px 30px;
+            width: 800px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: pop-in 0.7s cubic-bezier(.44,1.5,.55,.95);
+        }
+        @keyframes pop-in {
+            from { opacity: 0; transform: translateY(40px) scale(0.96);}
+            to   { opacity: 1; transform: none;}
+        }
+        h1 {
+            font-size: 2.08rem;
+            letter-spacing: 1px;
+            color: #345;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+        .desc {
+            color: #5a6a8b;
+            margin-bottom: 22px;
+            font-size: 1.04rem;
+            text-align: center;
+        }
+        .content-row {
+            display: flex;
+            flex-direction: row;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 26px;
+            width: 100%;
+            margin-bottom: 15px;
+            min-height: 260px;
+        }
+        .dialogue-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            width: 180px;
+            min-width: 120px;
+            max-width: 220px;
+            min-height: 110px;
+        }
+        .dialogue-panel.left { align-items: flex-end; }
+        .dialogue-panel.right { align-items: flex-start; }
+        .bubble {
+            padding: 11px 18px 10px 18px;
+            border-radius: 1.2em;
+            font-size: 1.07rem;
+            background: #f3f9ff;
+            box-shadow: 0 1.5px 4px rgba(110,160,230,0.06);
+            color: #31416c;
+            line-height: 1.45;
+            min-height: 32px;
+            max-width: 100%;
+            word-break: break-all;
+        }
+        .bubble.mine {
+            background: linear-gradient(90deg,#e3f7ea,#d2f7fc 60%);
+            align-self: flex-end;
+        }
+        .bubble.ai {
+            background: linear-gradient(90deg,#e9eaff,#e1e9fc 60%);
+            align-self: flex-start;
+        }
+        .bubble-title {
+            font-size: .97em;
+            font-weight: bold;
+            color: #58a0d7;
+            margin-bottom: 4px;
+            letter-spacing: 1px;
+        }
+        .bubble-text {
+            min-height: 20px;
+            font-size: 1.09rem;
+        }
+        .video-frame {
+            border: 2.5px solid #d0e0f9;
+            border-radius: 1.2rem;
+            width: 340px;
+            height: 260px;
+            box-shadow: 0 1.5px 8px rgba(70,110,170,0.09);
+            background: #eef3fb;
+            object-fit: cover;
+            transition: box-shadow 0.25s;
+        }
+        .button-group {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 4px;
+            margin-top: 7px;
+        }
+        button {
+            padding: 0.7em 2.4em;
+            font-size: 1.08rem;
+            border: none;
+            border-radius: 1.6em;
+            cursor: pointer;
+            font-weight: 600;
+            background: linear-gradient(90deg,#6ad0f8,#41bdf6 80%);
+            color: #fff;
+            box-shadow: 0 1.5px 6px rgba(41,137,216,0.08);
+            transition: background 0.18s, transform 0.1s;
+            outline: none;
+        }
+        button.start {
+            background: linear-gradient(90deg,#69d56a 0%, #47da98 80%);
+        }
+        button.start:active {
+            background: linear-gradient(90deg,#47da98 0%, #69d56a 100%);
+            transform: scale(0.97);
+        }
+        button.stop {
+            background: linear-gradient(90deg,#fa6c68 0%, #f95c5c 80%);
+        }
+        button.stop:active {
+            background: linear-gradient(90deg,#f95c5c 0%, #fa6c68 100%);
+            transform: scale(0.97);
+        }
+        .tip {
+            margin-top: 8px;
+            color: #7299c8;
+            font-size: 0.99rem;
+            letter-spacing: .1px;
+        }
+        @media (max-width: 900px) {
+            .card { width: 99vw; min-width: 0; padding: 10px 2vw;}
+            .content-row {
+                flex-direction: column;
+                align-items: center;
+                gap: 12px;
+                min-height: unset;
+            }
+            .video-frame { width: 92vw; height: 34vw; max-width: 98vw; }
+            .dialogue-panel { width: 95vw; max-width: 100vw; }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>智能视频流推送</h1>
+        <div class="desc">点击下方按钮即可采集摄像头画面，并实时推送给本地AI程序。</div>
+        <div class="content-row">
+            <!-- 左侧：你说的 -->
+            <div class="dialogue-panel left">
+                <div class="bubble mine">
+                    <div class="bubble-title">你说：</div>
+                    <div id="myText" class="bubble-text">（等待语音识别...）</div>
+                </div>
+            </div>
+            <!-- 中间：视频 -->
+            <video id="video" class="video-frame" width="340" height="260" autoplay muted playsinline></video>
+            <!-- 右侧：AI回答 -->
+            <div class="dialogue-panel right">
+                <div class="bubble ai">
+                    <div class="bubble-title">AI答：</div>
+                    <div id="aiText" class="bubble-text">（等待AI回复...）</div>
+                </div>
+            </div>
+        </div>
+        <div class="button-group" id="buttonGroup">
+            <button class="start" onclick="startStream()">打开摄像头</button>
+            <button class="stop" onclick="closeStream()" style="display: none;" id="closeBtn">关闭摄像头</button>
+        </div>
+        <div class="tip" id="statusTip">摄像头未推送，点击“打开摄像头”开始~</div>
+    </div>
+    <script>
+        const video = document.getElementById('video');
+        const startBtn = document.querySelector('.start');
+        const closeBtn = document.getElementById('closeBtn');
+        const statusTip = document.getElementById('statusTip');
+        let ws;
+        let intervalId;
+        let streamObj = null;
+
+        // 对话框内容实时更新函数
+        function updateMyText(text) {
+            document.getElementById("myText").innerText = text || '（等待语音识别...）';
+        }
+        function updateAIText(text) {
+            document.getElementById("aiText").innerText = text || '（等待AI回复...）';
+        }
+
+        // 支持后端推送的对话显示（监听ws://localhost:5678/dialogue）
+        let dialogueWs = null;
+        function connectDialogueWs() {
+            dialogueWs = new WebSocket("ws://localhost:5678/dialogue");
+            dialogueWs.onmessage = (event) => {
+                try {
+                    const data = JSON.parse(event.data);
+                    if (data.type === 'user') updateMyText(data.text);
+                    if (data.type === 'ai')   updateAIText(data.text);
+                } catch(e) { }
+            };
+            dialogueWs.onclose = () => {
+                setTimeout(connectDialogueWs, 1500); // 自动重连
+            };
+        }
+        connectDialogueWs();
+
+        // 摄像头采集推流
+        async function getCameraStream() {
+            if (streamObj) return streamObj;
+            try {
+                streamObj = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                video.srcObject = streamObj;
+                return streamObj;
+            } catch (err) {
+                alert("无法访问摄像头：" + err.message);
+                statusTip.innerText = "⚠️ 摄像头访问失败";
+                throw err;
+            }
+        }
+
+        function startStream() {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                alert("连接已存在，请先关闭。");
+                return;
+            }
+            getCameraStream().then(() => {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = 340;
+                canvas.height = 260;
+                ws = new WebSocket('ws://localhost:5000/video');
+                ws.onopen = () => {
+                    console.log("WebSocket 已连接");
+                    statusTip.innerText = "✅ 视频流已推送，AI端可见";
+                    intervalId = setInterval(() => {
+                        if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                            canvas.toBlob(blob => {
+                                if (blob && ws && ws.readyState === WebSocket.OPEN) {
+                                    ws.send(blob);
+                                }
+                            }, 'image/jpeg', 0.8);
+                        }
+                    }, 500);
+                    startBtn.style.display = 'none';
+                    closeBtn.style.display = 'inline-block';
+                };
+                ws.onerror = (err) => {
+                    console.error("WebSocket 连接错误:", err);
+                    alert("无法连接到服务器，请检查AI服务是否已启动！");
+                    if (ws) {
+                        ws.close();
+                        ws = null;
+                    }
+                    statusTip.innerText = "❌ 连接失败，请重试";
+                };
+                ws.onclose = () => {
+                    if (intervalId) clearInterval(intervalId);
+                    statusTip.innerText = "摄像头未推送，点击“打开摄像头”开始~";
+                    startBtn.style.display = 'inline-block';
+                    closeBtn.style.display = 'none';
+                };
+            });
+        }
+
+        function closeStream() {
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                alert("没有正在进行的连接！");
+            } else {
+                ws.close();
+                console.log("WebSocket 已关闭");
+            }
+            startBtn.style.display = 'inline-block';
+            closeBtn.style.display = 'none';
+            statusTip.innerText = "摄像头未推送，点击“打开摄像头”开始~";
+        }
+
+        window.addEventListener('beforeunload', () => {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.close();
+            }
+            if (dialogueWs && dialogueWs.readyState === WebSocket.OPEN) {
+                dialogueWs.close();
+            }
+            if (streamObj) {
+                streamObj.getTracks().forEach(track => track.stop());
+            }
+        });
+    </script>
+</body>
+</html>
